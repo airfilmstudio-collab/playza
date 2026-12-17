@@ -1,0 +1,19 @@
+{
+  "name": "Playza - Multigame",
+  "short_name": "Playza",
+  "description": "14 jeux classiques sans pub : Réussite, Sudoku, Dames, Yams, Mots Mêlés…",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f3b5f",
+  "theme_color": "#0f3b5f",
+  "categories": ["games"],
+  "icons": [
+    {"src": "icons/icon-192.png", "type": "image/png", "sizes": "192x192", "purpose": "any"},
+    {"src": "icons/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any"},
+    {"src": "icons/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable"}
+  ]
+}
