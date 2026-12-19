@@ -98,7 +98,7 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 .help{color:var(--soft);font-size:14px;text-align:center;margin:10px 0 0}
 /* Pommes */
 .m3info{display:flex;justify-content:space-between;font-weight:800;margin-bottom:10px}
-.m3{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;background:var(--sea);padding:8px;border-radius:20px;touch-action:manipulation}
+.m3{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;background:var(--sea);padding:8px;border-radius:20px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain}
 .m3 button{aspect-ratio:1;border:0;border-radius:12px;background:#ffffff1a;padding:4px;display:grid;place-items:center}
 .m3 button svg{width:100%;height:100%}
 .m3 button.sel{background:var(--gold)}
@@ -144,6 +144,7 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 .peg{width:38px;height:38px;border-radius:50%;background:var(--card);border:2px solid #8884}
 .fb{min-width:92px;font-size:13px;font-weight:800;text-align:left}
 .fb b{color:var(--sea)}
+.crow.reveal{background:#ffc23d44;border:2px dashed var(--gold);border-radius:30px;padding:4px 8px;width:max-content;margin:8px auto}
 :root[data-theme=dark] .fb b{color:#9fd0ff}
 .pal{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0 8px}
 .pal button{width:46px;height:46px;border-radius:50%;border:2px solid #8886}
@@ -305,7 +306,9 @@ function renderHub(){
   $('#nextTxt').innerHTML=nx?`Prochain jeu : <b>${nx.name}</b> dans ${nx.w*7-d} jour${nx.w*7-d>1?'s':''}`:`${GAMES.length} jeux sur la place. De nouveaux jeux arrivent régulièrement.`;
   $('#sub').textContent=dayOffset?`Simulation au ${fmt(today())}`:'La place où l\'on se retrouve pour jouer.';
 }
+let hubLock=0;
 $('#grid').addEventListener('click',e=>{
+  if(current||Date.now()<hubLock)return;
   const b=e.target.closest('.gc');if(!b)return;
   const g=GAMES.find(x=>x.id===b.dataset.id);
   if(!isOpen(g))return modal('Bientôt !',`${g.name} se débloque le ${fmt(unlockDate(g))}. Les joueurs le recevront sans mettre l'appli à jour.`,[{t:'OK',p:1}]);
@@ -320,7 +323,7 @@ function openGame(g){
   scrollTo(0,0);
   g.play($('#groot'),ctx);
 }
-function closeGame(){current=null;$('#groot').innerHTML='';$('#game').style.display='none';$('#hub').style.display='';$('#hdr').style.display='';renderHub()}
+function closeGame(){current=null;hubLock=Date.now()+700;$('#groot').innerHTML='';$('#game').style.display='none';$('#hub').style.display='';$('#hdr').style.display='';renderHub()}
 $('#back').onclick=closeGame;
 try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>{if($('#modal').style.display==='grid'){$('#modal').style.display='none'}else if(current){closeGame()}else{A.exitApp()}})}catch(e){}
 document.addEventListener('keydown',e=>{if(current&&current.onKey&&$('#modal').style.display!=='grid')current.onKey(e)});

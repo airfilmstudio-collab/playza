@@ -12,7 +12,7 @@ PZG.pommes=function(root,ctx){
   }
   const swap=(a,b)=>{const ar=Math.floor(a/N),ac=a%N,br=Math.floor(b/N),bc=b%N;[g[ar][ac],g[br][bc]]=[g[br][bc],g[ar][ac]]};
   function hasMove(){for(let i=0;i<N*N;i++)for(const j of[i%N<N-1?i+1:-1,i+N<N*N?i+N:-1]){if(j<0)continue;swap(i,j);const ok=find().m.size>0;swap(i,j);if(ok)return true}return false}
-  root.innerHTML=`<div class="m3info"><span>Coups : <b id="mv">${moves}</b></span><span>Objectif : ${GOAL}</span></div><div class="m3" id="m3"></div><p class="help">Échange deux voisins pour aligner 3 fruits ou plus. Un alignement de 4 ou plus fait couler le cidre : +50.</p>`;
+  root.innerHTML=`<div class="m3info"><span>Coups : <b id="mv">${moves}</b></span><span>Objectif : ${GOAL}</span></div><div class="m3" id="m3"></div><p class="help">Fais glisser un fruit vers son voisin (ou touche les deux) pour aligner 3 fruits ou plus. Un alignement de 4 ou plus fait couler le cidre : +50.</p>`;
   const el=root.querySelector('#m3');
   function draw(pop=new Set(),fresh=new Set()){
     let h='';for(let i=0;i<N*N;i++){const v=at(i);h+=`<button data-i="${i}" class="${i===sel?'sel':''}${pop.has(i)?' pop':''}${fresh.has(i)?' in':''}" aria-label="Case">${v==null?'':SPR[v]}</button>`}
@@ -35,12 +35,28 @@ PZG.pommes=function(root,ctx){
     busy=false;
     if(moves<=0){const won=score>=GOAL;setTimeout(()=>ctx.end(won?'Bravo !':'Presque…',`Score : ${score} sur un objectif de ${GOAL}.`,won?3+Math.floor((score-GOAL)/300):Math.floor(score/300)),300)}
   }
-  el.addEventListener('click',e=>{
-    const b=e.target.closest('button');if(!b||busy||moves<=0)return;const i=+b.dataset.i;
+  // Toucher deux fruits voisins, ou faire glisser un fruit vers son voisin
+  let down=null,swiped=false;
+  const cellAt=(x,y)=>{const b=document.elementFromPoint(x,y);const c=b&&b.closest&&b.closest('#m3 button');return c?+c.dataset.i:null};
+  el.addEventListener('pointerdown',e=>{if(busy||moves<=0)return;const i=cellAt(e.clientX,e.clientY);if(i==null)return;down={i,x:e.clientX,y:e.clientY};swiped=false;try{el.setPointerCapture(e.pointerId)}catch(_){}});
+  el.addEventListener('pointermove',e=>{
+    if(!down||swiped||busy)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<18)return;
+    const i=down.i,r=Math.floor(i/N),c=i%N;let j=-1;
+    if(Math.abs(dx)>Math.abs(dy)){if(dx>0&&c<N-1)j=i+1;else if(dx<0&&c>0)j=i-1}else{if(dy>0&&r<N-1)j=i+N;else if(dy<0&&r>0)j=i-N}
+    swiped=true;down=null;if(j>=0)act(i,j);
+  });
+  const up=e=>{
+    if(swiped){swiped=false;down=null;return}
+    if(!down||busy||moves<=0){down=null;return}
+    const i=down.i;down=null;
     if(sel==null){sel=i;return draw()}
     if(sel===i){sel=null;return draw()}
     const adj=(Math.abs(sel-i)===1&&Math.floor(sel/N)===Math.floor(i/N))||Math.abs(sel-i)===N;
     if(adj)act(sel,i);else{sel=i;draw()}
-  });
+  };
+  el.addEventListener('pointerup',up);
+  el.addEventListener('pointercancel',()=>{down=null;swiped=false});
+  el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
   init();draw();
 };
