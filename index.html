@@ -82,7 +82,13 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 .toast{position:fixed;left:50%;top:22%;transform:translate(-50%,0) scale(.8);background:var(--red);color:#fff;font:600 24px Fredoka,sans-serif;padding:10px 22px;border-radius:16px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
 .toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
 #modal{position:fixed;inset:0;background:#06182acc;display:none;place-items:center;z-index:30;padding:18px}
-#modal .box{background:var(--bg);border-radius:24px;padding:26px;max-width:380px;width:100%;text-align:center}
+#modal .box{background:var(--bg);border-radius:24px;padding:26px;max-width:440px;width:100%;text-align:center;max-height:calc(100vh - 36px);overflow-y:auto}
+#modal .box.rl{text-align:left}
+#modal .box.rl h3{text-align:center}
+#mx{font-size:17px}
+#mx ul{padding-left:20px;margin:8px 0 0}
+#mx li{margin:6px 0}
+.rules{border:0;background:var(--gold);color:#10243a;border-radius:50%;width:44px;height:44px;font:700 24px Fredoka,sans-serif;flex:none}
 #modal h3{font-size:30px;margin-bottom:8px}
 #modal .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
 .btn{border:0;border-radius:99px;min-height:46px;padding:0 20px;font-weight:800;background:var(--card)}
@@ -95,7 +101,7 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 .pc{flex:1;max-width:150px;height:96px;border-radius:18px;border:3px solid transparent;background:var(--card);display:grid;place-items:center}
 .pc.on{border-color:var(--red)}
 .pc svg{max-width:90%;max-height:80px}
-.help{color:var(--soft);font-size:14px;text-align:center;margin:10px 0 0}
+.help{color:var(--ink);opacity:.8;font-size:17px;line-height:1.5;text-align:center;margin:12px 0 0}
 /* Pommes */
 .m3info{display:flex;justify-content:space-between;font-weight:800;margin-bottom:10px}
 .m3{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;background:var(--sea);padding:8px;border-radius:20px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:contain}
@@ -107,7 +113,7 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 .m3 button.in svg{animation:fall .2s}
 @keyframes fall{from{transform:translateY(-40%);opacity:.3}}
 /* Mot */
-.hint{text-align:center;margin:0 0 12px}
+.hint{text-align:center;margin:0 0 12px;font-size:17px}
 .wg{display:grid;gap:6px;max-width:330px;margin:auto}
 .wr{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .wr.shake{animation:sh .3s}
@@ -116,7 +122,7 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 .tile.ok{background:var(--sea);color:#fff}
 .tile.mid{background:transparent;border:3px dashed var(--red);color:var(--red)}
 .tile.no{opacity:.45}
-.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:14px;color:var(--soft);margin:12px 0}
+.legend{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;font-size:16px;color:var(--soft);margin:12px 0}
 .legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px}
 .kb{display:grid;gap:6px;margin-top:6px}
 .kr{display:flex;gap:4px;justify-content:center}
@@ -225,7 +231,7 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 .dm .dot{position:absolute;inset:38%;border-radius:50%;background:#ffc23d}
 </style>
 <section id="game">
-  <div class="gbar"><button class="back" id="back">← La place</button><h2 id="gname"></h2><span class="sc" id="gscore">0</span></div>
+  <div class="gbar"><button class="back" id="back">← La place</button><h2 id="gname"></h2><button class="rules" id="rules" aria-label="Règles du jeu">?</button><span class="sc" id="gscore">0</span></div>
   <div id="groot"></div>
 </section>
 <div class="toast" id="toast"></div>
@@ -233,6 +239,7 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 
 <script>window.PZ={};window.PZG={};</script>
 <script src="games/_shared.js"></script>
+<script src="games/_regles.js"></script>
 <script src="games/hexa.js"></script>
 <script src="games/pommes.js"></script>
 <script src="games/mot.js"></script>
@@ -325,6 +332,7 @@ function openGame(g){
 }
 function closeGame(){current=null;hubLock=Date.now()+700;$('#groot').innerHTML='';$('#game').style.display='none';$('#hub').style.display='';$('#hdr').style.display='';renderHub()}
 $('#back').onclick=closeGame;
+$('#rules').onclick=()=>{if(!current)return;const r=PZ.RULES[current.g.id];modal('Règles : '+current.g.name,r||'Les règles arrivent bientôt.',[{t:'Compris',p:1}],!!r)};
 try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>{if($('#modal').style.display==='grid'){$('#modal').style.display='none'}else if(current){closeGame()}else{A.exitApp()}})}catch(e){}
 document.addEventListener('keydown',e=>{if(current&&current.onKey&&$('#modal').style.display!=='grid')current.onKey(e)});
 
@@ -340,8 +348,8 @@ const ctx={
     modal(title,msg+(won?` +${won} étoile${won>1?'s':''} !`:''),[{t:again,p:1,f:()=>openGame(g)},{t:'La place',f:closeGame}]);
   }
 };
-function modal(t,x,btns){
-  $('#mt').textContent=t;$('#mx').textContent=x;
+function modal(t,x,btns,html){
+  $('#mt').textContent=t;if(html)$('#mx').innerHTML=x;else $('#mx').textContent=x;$('#modal .box').classList.toggle('rl',!!html);$('#modal .box').scrollTop=0;
   $('#mb').innerHTML=btns.map((b,i)=>`<button class="btn ${b.p?'p':''}" data-i="${i}">${b.t}</button>`).join('');
   $('#mb').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#modal').style.display='none';const f=btns[b.dataset.i].f;f&&f()};
   $('#modal').style.display='grid';$('#mb button').focus();
