@@ -19,7 +19,9 @@ reussite:`<p><b>But :</b> ranger les 52 cartes sur les 4 piles en haut, de l'As 
 <li>Sur les colonnes du jeu, on pose une carte sur une carte d'une valeur juste au-dessus et de couleur opposée (rouge sur noir, noir sur rouge). Exemple : un 6 rouge sur un 7 noir.</li>
 <li>Seul un Roi peut aller sur une colonne vide.</li>
 <li>Touche la pioche pour retourner une nouvelle carte.</li>
-<li>Touche une carte puis l'endroit où la poser. Deux touches sur une carte l'envoient seule à sa place si c'est possible.</li></ul>`,
+<li>Touche une carte puis l'endroit où la poser. Deux touches sur une carte l'envoient seule à sa place si c'est possible.</li>
+<li><b>Points</b> (en haut à droite) : +5 par carte cachée retournée ou carte posée depuis la pioche, +10 par carte rangée en haut, −20 à chaque fois qu'on refait le tour de la pioche.</li>
+<li>Si plus aucun coup ne fait avancer la partie, elle s'arrête et affiche « Partie bloquée ».</li></ul>`,
 yams:`<p><b>But :</b> faire le plus grand total en remplissant les 13 cases de la feuille.</p><ul>
 <li>À chaque tour, tu peux lancer les 5 dés jusqu'à 3 fois.</li>
 <li>Touche un dé pour le garder entre deux lancers.</li>

@@ -86,7 +86,8 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 .gbar{display:flex;align-items:center;gap:12px;margin:0 0 14px}
 .gbar h2{font-size:24px;flex:1}
 .back{border:0;background:var(--card);border-radius:99px;min-height:44px;padding:0 16px;font-weight:800}
-.sc{font-family:Fredoka,sans-serif;font-size:22px;background:var(--sea);color:#fff;border-radius:14px;padding:4px 14px}
+.sc{font-family:Fredoka,sans-serif;font-size:22px;background:var(--sea);color:#fff;border-radius:14px;padding:4px 14px;display:flex;flex-direction:column;align-items:center;line-height:1.05;min-width:64px}
+.sc small{font:700 11px Nunito,sans-serif;opacity:.85;text-transform:uppercase;letter-spacing:.03em}
 .toast{position:fixed;left:50%;top:22%;transform:translate(-50%,0) scale(.8);background:var(--red);color:#fff;font:600 24px Fredoka,sans-serif;padding:10px 22px;border-radius:16px;opacity:0;pointer-events:none;transition:.25s;z-index:20}
 .toast.on{opacity:1;transform:translate(-50%,0) scale(1)}
 #modal{position:fixed;inset:0;background:#06182acc;display:none;place-items:center;z-index:30;padding:18px}
@@ -239,7 +240,7 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 .dm .dot{position:absolute;inset:38%;border-radius:50%;background:#ffc23d}
 </style>
 <section id="game">
-  <div class="gbar"><button class="back" id="back">← La place</button><h2 id="gname"></h2><button class="rules" id="rules" aria-label="Règles du jeu">?</button><span class="sc" id="gscore">0</span></div>
+  <div class="gbar"><button class="back" id="back">← La place</button><h2 id="gname"></h2><button class="rules" id="rules" aria-label="Règles du jeu">?</button><span class="sc" id="gsc"><small id="glabel">Points</small><b id="gscore">0</b></span></div>
   <div id="groot"></div>
 </section>
 <div class="toast" id="toast"></div>
@@ -311,6 +312,8 @@ GAMES.forEach((g,i)=>g.pay=i>=PZ.CFG.FREE_COUNT);
 const PAID=()=>GAMES.filter(g=>g.pay&&isOpen(g));
 const trialId=()=>PZ.PASS.trialId(PAID(),daysSince());
 const canPlay=g=>!g.pay||PZ.PASS.has()||g.id===trialId();
+// ce que compte le nombre en haut à droite, jeu par jeu (null = rien à afficher)
+const SCORE_LABEL={hexa:'Points',pommes:'Points',mot:'Points',reussite:'Points',yams:'Points',sudoku:'Cases justes',motsmeles:'Mots trouvés',dames:'Pions pris',cinq:null,parking:'Coups',code:'Essais',seq:'Série',paires:'Coups',graine:'Points'};
 const unlockDate=g=>new Date(LAUNCH.getFullYear(),LAUNCH.getMonth(),LAUNCH.getDate()+g.w*7);
 const isOpen=g=>g.w*7<=daysSince();
 
@@ -351,6 +354,7 @@ function startGame(g,saved){
   current={g,onKey:null,saved};
   $('#hub').style.display='none';$('#hdr').style.display='none';$('#game').style.display='block';
   $('#gname').textContent=g.name;$('#gscore').textContent='0';
+  const lb=SCORE_LABEL[g.id];$('#gsc').style.display=lb===null?'none':'';$('#glabel').textContent=lb||'Points';
   scrollTo(0,0);
   // zone de jeu neuve à chaque partie : les écouteurs des jeux précédents disparaissent avec l'ancienne
   const old=$('#groot'),root=old.cloneNode(false);old.replaceWith(root);

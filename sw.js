@@ -1,4 +1,4 @@
-const V='playza-1.1.0';
+const V='playza-1.1.1';
 const FILES=["./","index.html","manifest.json","fonts/1590d3ec43.woff2","fonts/18bbd1b51e.woff2","fonts/4857e6a1dc.woff2","fonts/5465e622dc.woff2","fonts/7d961a6627.woff2","fonts/9abf3bd28d.woff2","fonts/a4a694ae14.woff2","fonts/ff573f5680.woff2","fonts/fonts.css","games/_shared.js","games/_regles.js","games/cinq.js","games/code.js","games/dames.js","games/graine.js","games/hexa.js","games/mot.js","games/motsmeles.js","games/paires.js","games/parking.js","games/pommes.js","games/reussite.js","games/seq.js","games/sudoku.js","games/yams.js","pz-offre.js","icons/icon-192.png","icons/icon-512.png"];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));

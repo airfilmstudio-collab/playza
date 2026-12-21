@@ -37,10 +37,27 @@ PZG.reussite=function(root,ctx){
     for(let c=0;c<7;c++)if(moveTo(x,{col:c}))return true;
     return false;
   }
-  function after(){
-    sel=null;ctx.score(score);draw();
-    if(!won&&F.every(f=>f.length===13)){won=true;setTimeout(()=>ctx.end('Réussite !',`Toutes les cartes sont rangées. Score : ${score}.`,5,'Nouvelle donne'),400)}
+  // reste-t-il un coup qui fait avancer la partie ? (sinon on tourne en rond)
+  function usefulMove(){
+    for(const c of [...stock,...waste]){if(canF(c))return true;for(let k=0;k<7;k++)if(canT(c,k))return true}
+    for(let col=0;col<7;col++){const t=T[col];
+      for(let i=0;i<t.length;i++){if(!t[i].up)continue;const card=t[i];
+        if(i===t.length-1&&canF(card))return true;
+        for(let k=0;k<7;k++){if(k===col||!canT(card,k))continue;
+          if(i>0&&!t[i-1].up)return true;                 // dévoile une carte cachée
+          if(i===0&&T[k].length)return true;               // libère une colonne
+          if(i>0&&t[i-1].up&&t[i-1].r===F[t[i-1].s].length+1)return true; // permet de ranger la carte du dessous
+        }
+      }
+    }
+    return false;
   }
+  function check(){
+    if(won)return;
+    if(F.every(f=>f.length===13)){won=true;return setTimeout(()=>ctx.end('Réussite !',`Toutes les cartes sont rangées. Score : ${score} points.`,5,'Nouvelle donne'),400)}
+    if(!usefulMove()){won=true;const n=F.reduce((a,f)=>a+f.length,0);setTimeout(()=>ctx.end('Partie bloquée',`Plus aucun coup ne permet d'avancer : la pioche tourne en rond. Tu as rangé ${n} carte${n>1?'s':''} sur 52. Score : ${score} points.`,n>=26?1:0,'Nouvelle donne'),500)}
+  }
+  function after(){sel=null;ctx.score(score);draw();check()}
   const face=c=>`<span class="ct ${red(c)?'rd':''}">${RK[c.r]}${SU[c.s]}</span><span class="cb ${red(c)?'rd':''}">${SU[c.s]}</span>`;
   const isSel=(loc)=>sel&&JSON.stringify(sel)===JSON.stringify(loc);
   function draw(){
@@ -61,7 +78,7 @@ PZG.reussite=function(root,ctx){
       });
       h+='</div>';
     }
-    h+=`</div><div class="row2" style="margin-top:12px"><button class="btn" id="auto">Tout ranger</button></div><p class="help">Touche une carte puis l'endroit où la poser. Touche-la deux fois pour l'envoyer automatiquement.</p>`;
+    h+=`</div><div class="row2" style="margin-top:12px"><button class="btn" id="auto">Tout ranger</button></div><p class="help">Touche une carte puis l'endroit où la poser. Touche-la deux fois pour l'envoyer automatiquement. Points : +5 par carte retournée ou posée depuis la pioche, +10 par carte rangée en haut, −20 à chaque tour complet de pioche.</p>`;
     root.innerHTML=h;
   }
   root.addEventListener('click',e=>{
@@ -70,7 +87,7 @@ PZG.reussite=function(root,ctx){
     if(b.id==='stock'){
       if(stock.length){const c=stock.pop();c.up=true;waste.push(c)}
       else if(waste.length){stock=waste.reverse().map(c=>(c.up=false,c));waste=[];score=Math.max(0,score-20)}
-      sel=null;ctx.score(score);return draw();
+      sel=null;ctx.score(score);draw();return check();
     }
     if(b.id==='auto'){
       let moved=true;
@@ -94,5 +111,5 @@ PZG.reussite=function(root,ctx){
     if(loc.empty||(loc.f!=null&&!F[loc.f].length)){sel=null;return draw()}
     sel=loc;draw();
   });
-  draw();
+  draw();check();
 };
