@@ -8,7 +8,7 @@ PZG.motsmeles=function(root,ctx){
     ['La ferme',['VACHE','COCHON','POULE','CHEVAL','MOUTON','LAPIN','TRACTEUR','CANARD']]];
   const N=10,DIR=[[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
   const HUE=['#ffc23d','#ff8fab','#9bc53d','#5bc0eb','#ffb4a2','#c9b6ff','#7ee0c8','#f7d9ca'];
-  const [theme,words]=TH[PZ.ri(TH.length)];
+  const [theme,W0]=TH[PZ.ri(TH.length)],words=[...W0];
   let g,place;
   function build(){
     for(let attempt=0;attempt<200;attempt++){
@@ -31,6 +31,8 @@ PZG.motsmeles=function(root,ctx){
     for(let i=0;i<N*N;i++)if(!g[i])g[i]=FR[PZ.ri(FR.length)];
   }
   build();
+  // sécurité : on ne garde que les mots réellement placés dans la grille
+  for(let k=words.length-1;k>=0;k--)if(!place[words[k]])words.splice(k,1);
   root._place=place;
   const found={},t0=Date.now();let anchor=null,cur=null,done=false;
   root.innerHTML=`<p class="hint">Thème : <b>${theme}</b></p><div class="mm" id="mm">${g.map((l,i)=>`<span data-i="${i}">${l}</span>`).join('')}</div><div class="wl" id="wl"></div><p class="help">Glisse le doigt de la première à la dernière lettre d'un mot, ou touche ces deux lettres l'une après l'autre. Les mots vont dans tous les sens.</p>`;

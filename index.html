@@ -171,11 +171,11 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 .status{text-align:center;font:600 20px Fredoka,sans-serif;margin:8px 0}
 /* Paires */
 .mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;max-width:420px;margin:auto}
-.mem button{aspect-ratio:3/4;border:0;border-radius:14px;background:var(--sea);color:#fff;font:600 28px Fredoka,sans-serif;padding:8px;transition:transform .2s}
+.mem button{aspect-ratio:3/4;border:0;border-radius:14px;background:var(--sea);color:#fff;font:600 28px Fredoka,sans-serif;padding:0;min-height:0;position:relative;transition:transform .2s}
 .mem button.up{background:#fff;box-shadow:inset 0 0 0 3px var(--sea);transform:rotateY(180deg)}
 .mem button.up svg{transform:rotateY(180deg)}
 .mem button.done{background:#fff;box-shadow:inset 0 0 0 3px #2a9d8f;opacity:.6}
-.mem svg{width:100%;height:100%}
+.mem svg{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
 /* Graine */
 .g2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#6b4f2a;padding:8px;border-radius:18px;max-width:420px;margin:auto;touch-action:none;user-select:none}
 .g2 div{aspect-ratio:1;border-radius:12px;background:#ffffff22;display:grid;place-items:center;text-align:center;font:600 clamp(12px,3.6vw,17px)/1.1 Fredoka,sans-serif;padding:4px}
@@ -222,19 +222,19 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 .np button.w{font:800 14px Nunito,sans-serif}
 /* 5 en ligne */
 .go5{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));max-width:460px;margin:auto;background:#e9c88f;border-radius:12px;padding:4px}
-.go5 button{aspect-ratio:1;border:0;background:transparent;padding:2px;position:relative;background-image:linear-gradient(#6b4f2a88,#6b4f2a88),linear-gradient(#6b4f2a88,#6b4f2a88);background-size:1px 100%,100% 1px;background-position:center;background-repeat:no-repeat}
-.go5 i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 -3px 0 #0003}
+.go5 button{aspect-ratio:1;border:0;background:transparent;padding:0;min-height:0;position:relative;background-image:linear-gradient(#6b4f2a88,#6b4f2a88),linear-gradient(#6b4f2a88,#6b4f2a88);background-size:1px 100%,100% 1px;background-position:center;background-repeat:no-repeat}
+.go5 i{position:absolute;inset:2px;display:block;border-radius:50%;box-shadow:inset 0 -3px 0 #0003}
 .go5 .p1{background:#e63946}.go5 .p2{background:#4f7cff}
 .go5 button.l i{outline:2px solid #fff}
 .go5 button.w i{outline:3px solid var(--gold)}
 /* Dames */
 .dm{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));max-width:460px;margin:auto;border:6px solid #6b4f2a;border-radius:10px;overflow:hidden}
-.dm button{aspect-ratio:1;border:0;background:#f1dfc0;padding:12%;position:relative}
+.dm button{aspect-ratio:1;border:0;background:#f1dfc0;padding:0;position:relative;min-height:0}
 .dm button.d{background:#a87b4f}
 .dm button.l{background:#c79a5b}
 .dm button.c i{outline:3px solid var(--gold)}
 .dm button.s{background:#ffc23d}
-.dm i{display:block;width:100%;height:100%;border-radius:50%;box-shadow:inset 0 -4px 0 #0004}
+.dm i{position:absolute;inset:12%;display:block;border-radius:50%;box-shadow:inset 0 -4px 0 #0004}
 .dm i.wh{background:#fff8ec}.dm i.bl{background:#10243a}
 .dm i.k::after{content:'♛';display:grid;place-items:center;height:100%;font-size:clamp(12px,4vw,22px);color:#e0a21b}
 .dm .dot{position:absolute;inset:38%;border-radius:50%;background:#ffc23d}
@@ -358,7 +358,12 @@ function startGame(g,saved){
   scrollTo(0,0);
   // zone de jeu neuve à chaque partie : les écouteurs des jeux précédents disparaissent avec l'ancienne
   const old=$('#groot'),root=old.cloneNode(false);old.replaceWith(root);
-  g.play(root,ctx);
+  // chaque partie reçoit son propre accès : une fois la partie quittée ou relancée, ses minuteries
+  // (coup de l'ordinateur, message de fin…) n'agissent plus sur la partie suivante
+  const me=current,alive=()=>current===me;
+  const gctx={score:n=>{if(alive())ctx.score(n)},toast:m=>{if(alive())ctx.toast(m)},key:fn=>{if(alive())ctx.key(fn)},
+    end:(...a)=>{if(alive()&&!me.ended)ctx.end(...a)},save:o=>{if(alive())ctx.save(o)},get saved(){return me.saved},active:alive};
+  g.play(root,gctx);
 }
 function closeGame(){current=null;hubLock=Date.now()+700;$('#groot').innerHTML='';$('#game').style.display='none';$('#hub').style.display='';$('#hdr').style.display='';renderHub()}
 $('#back').onclick=closeGame;

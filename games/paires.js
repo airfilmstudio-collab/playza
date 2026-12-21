@@ -8,9 +8,9 @@ PZG.paires=function(root,ctx){
   }
   root.addEventListener('click',e=>{
     const b=e.target.closest('[data-i]');if(!b||lock)return;const i=+b.dataset.i;
-    if(found.has(i)||open.includes(i))return;open.push(i);draw();
+    if(found.has(i)||open.includes(i))return;open.push(i);if(open.length===2)moves++;draw();
     if(open.length===2){
-      moves++;ctx.score(moves);const [a,c]=open;
+      ctx.score(moves);const [a,c]=open;
       if(deck[a]===deck[c]){found.add(a);found.add(c);open=[];draw();
         if(found.size===16)setTimeout(()=>ctx.end('Toutes trouvées !',`En ${moves} coups.`,moves<=12?5:moves<=16?4:moves<=20?3:moves<=26?2:1),400)}
       else{lock=true;setTimeout(()=>{open=[];lock=false;draw()},850)}

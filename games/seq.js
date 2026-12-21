@@ -9,7 +9,7 @@ PZG.seq=function(root,ctx){
   async function next(){
     seq.push(PZ.ri(4));busy=true;st.textContent='Regarde bien…';await PZ.wait(600);
     const sp=Math.max(220,480-seq.length*15);
-    for(const i of seq){if(!PZ.active())return;await flash(i,sp);await PZ.wait(120)}
+    for(const i of seq){if(!ctx.active())return;await flash(i,sp);await PZ.wait(120)}
     idx=0;busy=false;st.textContent='À toi !';
   }
   root.querySelector('#go').onclick=e=>{e.target.remove();tone(0);next()};

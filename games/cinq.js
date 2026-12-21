@@ -39,7 +39,7 @@ PZG.cinq=function(root,ctx){
   }
   root.addEventListener('click',e=>{
     const el=e.target.closest('[data-i]');if(!el||over||turn!==1)return;const i=+el.dataset.i;if(b[i])return;
-    play(i,1);if(!over)setTimeout(()=>{if(!over&&PZ.active())play(ai(),2)},350);
+    play(i,1);if(!over)setTimeout(()=>{if(!over&&ctx.active())play(ai(),2)},350);
   });
   draw();
 };

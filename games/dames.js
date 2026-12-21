@@ -72,7 +72,7 @@ PZG.dames=function(root,ctx){
     if(!moves(B,turn).length)return finish(turn===-1?'Gagné !':'Perdu…',turn===-1?"L'ordinateur ne peut plus jouer.":'Tu ne peux plus jouer.',turn===-1?5:0);
     if(quiet>=60)return finish('Match nul','60 coups sans prise ni promotion.',1);
     draw();
-    if(turn===-1)setTimeout(()=>{if(!over&&PZ.active())play(aiMove())},450);
+    if(turn===-1)setTimeout(()=>{if(!over&&ctx.active())play(aiMove())},450);
   }
   function draw(){
     const ms=turn===1&&!over?moves(B,1):[],starts=new Set(ms.map(m=>m.path[0])),dests=new Set(ms.filter(m=>m.path[0]===sel).map(m=>m.path[m.path.length-1]));

@@ -34,6 +34,7 @@ PZG.reussite=function(root,ctx){
   function auto(x){
     const cs=cardsOf(x);if(!cs.length)return false;
     if(cs.length===1&&x.f==null&&moveTo(x,{f:cs[0].s}))return true;
+    for(let c=0;c<7;c++){if(x.idx===0&&!T[c].length)continue;if(moveTo(x,{col:c}))return true}
     for(let c=0;c<7;c++)if(moveTo(x,{col:c}))return true;
     return false;
   }
@@ -111,5 +112,7 @@ PZG.reussite=function(root,ctx){
     if(loc.empty||(loc.f!=null&&!F[loc.f].length)){sel=null;return draw()}
     sel=loc;draw();
   });
+  // pour les tests
+  root._dbg=()=>({stock:stock.map(c=>RK[c.r]+SU[c.s]),waste:waste.map(c=>RK[c.r]+SU[c.s]),T:T.map(t=>t.map(c=>(c.up?'':'#')+RK[c.r]+SU[c.s])),F:F.map(f=>f.length),useful:usefulMove()});
   draw();check();
 };
