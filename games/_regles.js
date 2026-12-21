@@ -53,8 +53,10 @@ parking:`<p><b>But :</b> faire sortir la voiture rouge par la sortie, à droite.
 <li>Un véhicule ne bouge que dans son sens : les véhicules couchés vont à gauche et à droite, les véhicules debout vont en haut et en bas.</li>
 <li>On ne peut ni sauter par-dessus un véhicule, ni le tourner.</li>
 <li>Moins tu fais de coups, plus tu gagnes d'étoiles. 30 niveaux, du plus facile au plus dur.</li></ul>`,
-code:`<p><b>But :</b> trouver le code secret de 4 couleurs en 10 essais au maximum.</p><ul>
-<li>Choisis 4 couleurs puis valide. Une même couleur peut revenir plusieurs fois dans le code.</li>
+code:`<p><b>But :</b> trouver le code secret de 4 couleurs en 10 essais au maximum, en 2 manches.</p><ul>
+<li><b>Manche 1</b> : les 4 couleurs du code sont toutes différentes.</li>
+<li><b>Manche 2</b> (si tu as gagné la première) : une même couleur peut apparaître 2 fois dans la ligne.</li>
+<li>Choisis 4 couleurs puis valide.</li>
 <li><b>Bien placé</b> : nombre de couleurs justes et à la bonne place.</li>
 <li><b>Ailleurs</b> : nombre de couleurs présentes dans le code, mais à une autre place.</li>
 <li>Sers-toi des réponses pour éliminer des couleurs à chaque essai.</li>
@@ -68,9 +70,13 @@ paires:`<p><b>But :</b> retrouver les 8 paires de cartes identiques en un minimu
 <li>Toutes les cartes sont face cachée. Retourne-en deux à la fois.</li>
 <li>Si elles sont pareilles, elles restent visibles.</li>
 <li>Sinon, elles se retournent : essaie de te souvenir de leur place.</li></ul>`,
-graine:`<p><b>But :</b> faire pousser la plus belle plante, jusqu'à la forêt.</p><ul>
-<li>Fais glisser dans une direction (ou utilise les flèches du clavier) : toutes les pousses glissent de ce côté.</li>
-<li>Deux pousses identiques qui se touchent fusionnent et grandissent d'un niveau : graine, pousse, brin, fleur, buisson, arbuste, arbre, bosquet, bois… jusqu'à la forêt.</li>
-<li>Après chaque mouvement, une nouvelle graine apparaît.</li>
+graine:`<p><b>But :</b> faire pousser ta plante jusqu'à la forêt 🏞️.</p><ul>
+<li><b>Glisse le doigt</b> vers la gauche, la droite, le haut ou le bas (ou flèches du clavier) : <b>toutes</b> les plantes partent ensemble de ce côté, jusqu'au bord.</li>
+<li><b>Deux plantes pareilles</b> qui se rencontrent n'en font plus qu'une, plus grande : 🌰 graine › 🌱 pousse › 🌿 brin › 🌷 fleur › 🍀 buisson › 🪴 arbuste › 🌲 arbre › 🌳 chêne › 🌳🌲 bosquet › 🌲🌳🌲 bois › 🏞️ forêt.</li>
+<li>Après chaque glissement, une nouvelle graine 🌰 (parfois une pousse 🌱) apparaît dans une case vide.</li>
+<li>La frise en haut montre ta progression : les plantes déjà obtenues s'allument.</li>
+<li>💡 <b>Pour aller plus vite :</b> choisis un coin et garde-y ta plus grande plante. Glisse surtout vers ce coin (par exemple bas et gauche), et presque jamais dans le sens opposé.</li>
+<li>💡 Range les plantes en escalier : la plus grande dans le coin, puis la suivante juste à côté, et ainsi de suite. Les fusions s'enchaînent alors toutes seules.</li>
+<li>Plus la plante est grande, plus la fusion rapporte de points.</li>
 <li>La partie s'arrête quand la grille est pleine et qu'aucune fusion n'est possible.</li></ul>`
 };

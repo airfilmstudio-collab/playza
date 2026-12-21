@@ -1,6 +1,7 @@
 /* Playza : jeu « graine » */
 PZG.graine=function(root,ctx){
   const NM=['Graine','Pousse','Brin','Fleur','Buisson','Arbuste','Arbre','Chêne','Bosquet','Bois','Forêt'];
+  const EM=['🌰','🌱','🌿','🌷','🍀','🪴','🌲','🌳','🌳🌲','🌲🌳🌲','🏞️'];
   const BG=['#f6e7c8','#e3f2b8','#c6e78f','#ffc9dd','#9bc53d','#6fae3d','#3f8f3a','#2f6f35','#2a9d8f','#1d6f73','#0f3b5f'];
   let g=Array(16).fill(0),score=0,best=1,over=false,news=new Set();
   function add(){const e=g.map((v,i)=>v?-1:i).filter(i=>i>=0);if(!e.length)return;const i=e[PZ.ri(e.length)];g[i]=Math.random()<.9?1:2;news.add(i)}
@@ -19,10 +20,14 @@ PZG.graine=function(root,ctx){
     if(!can){over=true;setTimeout(()=>ctx.end('Plus de place !',`Ta plus belle pousse : ${NM[best-1]}. Score : ${score}.`,Math.max(0,Math.min(5,best-4))),400)}
   }
   function draw(){
-    root.querySelector('#g2').innerHTML=g.map((v,i)=>`<div class="${news.has(i)?'n':''}" style="${v?`background:${BG[v-1]};color:${v<5?'#2b3a1a':'#fff'}`:''}">${v?NM[v-1]:''}</div>`).join('');
-    root.querySelector('#best').textContent=NM[best-1];
+    root.querySelector('#g2').innerHTML=g.map((v,i)=>`<div class="${news.has(i)?'n':''}" style="${v?`background:${BG[v-1]};color:${v<5?'#2b3a1a':'#fff'}`:''}">${v?`<span class="em${v===9||v===10?' sm':''}">${EM[v-1]}</span><small>${NM[v-1]}</small>`:''}</div>`).join('');
+    root.querySelector('#best').textContent=EM[best-1]+' '+NM[best-1];
+    root.querySelector('#chain').innerHTML=NM.map((n,i)=>`<span class="${i<best?'ok':''}" title="${n}">${EM[i]}</span>`).join('<i>›</i>');
   }
-  root.innerHTML=`<p class="hint">Plus belle pousse : <b id="best"></b></p><div class="g2" id="g2"></div><p class="help">Fais glisser dans une direction (ou utilise les flèches). Deux pousses identiques fusionnent et grandissent, jusqu'à la forêt.</p>`;
+  root.innerHTML=`<div class="grchain" id="chain"></div><p class="hint">Plus belle pousse : <b id="best"></b></p><div class="g2" id="g2"></div>
+  <div class="grhelp"><p><b>Glisse le doigt</b> ⬅️ ➡️ ⬆️ ⬇️ : <b>toutes</b> les plantes partent ensemble de ce côté.</p>
+  <p>🌰 + 🌰 = 🌱 &nbsp; 🌱 + 🌱 = 🌿 … Deux plantes <b>pareilles</b> qui se touchent n'en font plus qu'une, plus grande.</p>
+  <p>💡 <b>Astuce</b> : garde ta plus grande plante dans un <b>coin</b> et glisse surtout vers ce coin. Range les autres en escalier à côté d'elle.</p></div>`;
   const el=root.querySelector('#g2');let sx=0,sy=0;
   el.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
   el.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;move(Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u'))});
