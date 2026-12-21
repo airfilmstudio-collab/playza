@@ -8,3 +8,11 @@ PZ.SPRITES=[
  '<svg viewBox="0 0 40 40"><path d="M20 4l4.7 10.2 11.1 1.2-8.3 7.5 2.3 11L20 28.3 10.2 33.9l2.3-11-8.3-7.5 11.1-1.2z" fill="#ffc23d"/></svg>',
  '<svg viewBox="0 0 40 40"><rect x="6" y="6" width="28" height="28" rx="7" fill="#4f7cff"/><g fill="#fff"><circle cx="14" cy="14" r="3"/><circle cx="26" cy="26" r="3"/><circle cx="20" cy="20" r="3"/></g></svg>',
  '<svg viewBox="0 0 40 40"><polygon points="20,4 34,12 34,28 20,36 6,28 6,12" fill="#b55bd6"/></svg>'];
+/* Choix sans répétition : renvoie un index entre 0 et n-1 jamais tiré récemment (mémorisé par clé).
+   Quand tout a été vu, on repart à zéro en évitant quand même le dernier. À utiliser dans chaque jeu (règle : pas de boucle). */
+PZ.fresh=function(key,n){
+  const k='seen_'+key;let seen=PZ.store.get(k,[]).filter(i=>i<n);
+  let pool=[...Array(n).keys()].filter(i=>!seen.includes(i));
+  if(!pool.length){const last=seen[seen.length-1];seen=[];pool=[...Array(n).keys()].filter(i=>i!==last||n===1)}
+  const pick=pool[PZ.ri(pool.length)];seen.push(pick);PZ.store.set(k,seen);return pick;
+};

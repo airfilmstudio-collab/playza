@@ -13,7 +13,9 @@ PZG.hexa=function(root,ctx){
     [[0,0],[1,0],[0,1]],[[0,0],[1,0],[1,-1]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[1,1]],[[0,0],[0,1],[-1,2]]];
   const COL=['#ff5a4e','#ffc23d','#2a9d8f','#4f7cff','#b55bd6'];
   const np=()=>({c:SH[PZ.ri(SH.length)],col:COL[PZ.ri(COL.length)]});
-  let board={},tray=[np(),np(),np()],sel=0,score=0,ghost=null;
+  const SV=ctx.saved;
+  let board=SV?SV.board:{},tray=SV?SV.tray:[np(),np(),np()],sel=SV?Math.max(0,SV.tray.findIndex(x=>x)):0,score=SV?SV.score:0,ghost=null;
+  if(SV)ctx.score(score);
   const pos=(q,r,s)=>[s*SQ*(q+r/2),s*1.5*r];
   const poly=(x,y,s)=>{let p=[];for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);p.push((x+s*Math.cos(a)).toFixed(1)+','+(y+s*Math.sin(a)).toFixed(1))}return p.join(' ')};
   const xm=S*SQ*R+S,ym=S*1.5*R+S;
@@ -46,9 +48,10 @@ PZG.hexa=function(root,ctx){
     const full=lines.filter(l=>l.every(k=>board[k]));
     if(full.length){new Set(full.flat()).forEach(k=>delete board[k]);score+=full.length*full.length*10;ctx.toast(full.length>1?`Combo ×${full.length} !`:'Ligne !')}
     if(tray.every(x=>!x))tray=[np(),np(),np()];
-    sel=tray.findIndex(x=>x);ctx.score(score);draw();
+    sel=tray.findIndex(x=>x);ctx.score(score);ctx.save({board,tray,score});draw();
     if(!tray.some(p=>p&&cells.some(([q,r])=>fits(p,q,r))))setTimeout(()=>ctx.end('Plus de place !',`Score : ${score}.`,Math.min(5,Math.floor(score/60))),400);
   });
   trayEl.addEventListener('click',e=>{const b=e.target.closest('.pc');if(b&&b.dataset.i){sel=+b.dataset.i;draw()}});
   draw();
 };
+PZG.hexa.resumable=true;

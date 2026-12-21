@@ -176,6 +176,8 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 .mem button.up svg{transform:rotateY(180deg)}
 .mem button.done{background:#fff;box-shadow:inset 0 0 0 3px #2a9d8f;opacity:.6}
 .mem svg{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
+.mem .emo{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(28px,9vw,48px);line-height:1}
+.mem button.up .emo{transform:rotateY(180deg)}
 /* Graine */
 .g2{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:#6b4f2a;padding:8px;border-radius:18px;max-width:420px;margin:auto;touch-action:none;user-select:none}
 .g2 div{aspect-ratio:1;border-radius:12px;background:#ffffff22;display:grid;place-items:center;text-align:center;font:600 clamp(12px,3.6vw,17px)/1.1 Fredoka,sans-serif;padding:4px}
@@ -199,6 +201,62 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 .ct{position:absolute;top:2px;left:3px;font:700 clamp(10px,2.9vw,14px)/1 Nunito,sans-serif}
 .cb{position:absolute;bottom:2px;right:3px;font-size:clamp(14px,5vw,24px);line-height:1}
 .rd{color:#d62839}
+h4.hist{margin:16px 0 6px;font:700 17px Fredoka,sans-serif}ul.hist{list-style:none;padding:0;margin:0}ul.hist li{padding:6px 0;border-top:1px solid #10243a1a;font-size:15px}ul.hist small{opacity:.75}
+#groot[data-th]{background:radial-gradient(ellipse at 50% 30%,#2f9e6a,#16643f 75%);border-radius:18px;padding:8px 6px 10px}
+#groot[data-th] .help{color:#eafff3}#groot[data-th] .btn{box-shadow:0 3px 0 #0003}
+#groot[data-th] .cd.empty{border-color:#ffffff66;color:#ffffffaa}
+.cd{box-shadow:0 1px 2px #0003}
+.cb.fig{font-size:clamp(16px,5.6vw,28px)}
+.cd.fl{animation:rsfl .5s}
+@keyframes rsfl{0%{transform:scale(1.35) rotate(-8deg);box-shadow:0 0 0 4px var(--gold)}100%{transform:none}}
+.rsbar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;margin-bottom:8px}
+.rsth{display:flex;gap:4px}
+.rsth button{border:0;border-radius:12px;background:#ffffff33;color:#fff;font:700 18px/1 Nunito,sans-serif;padding:4px 8px;display:flex;align-items:center;gap:4px;min-height:0}
+.rsth button small{font-size:12px}.rsth button.on{background:#fff;color:#16643f;box-shadow:0 0 0 2px var(--gold)}
+.rsprog{position:relative;flex:1;min-width:110px;max-width:200px;background:#0003;border-radius:20px;color:#fff;font:600 12px/1 Nunito,sans-serif;padding:6px 10px;overflow:hidden;text-align:center}
+.rsprog b{font-size:14px}.rsprog i{position:absolute;left:0;top:0;bottom:0;background:#ffc23d88;z-index:-1;transition:width .3s}
+.rsprog{z-index:0}
+.rsconf{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:5}
+.rsconf span{position:absolute;top:-10%;font-size:28px;animation:rsfall 2.2s ease-in forwards}
+@keyframes rsfall{to{transform:translateY(110vh) rotate(540deg)}}
+#groot[data-th]{position:relative}
+/* Bonbons */
+#groot[data-th=bonbons]{background:radial-gradient(ellipse at 50% 30%,#ff9ec7,#c2407f 80%)}
+#groot[data-th=bonbons] .cd{background:#fff4fa;border-color:#e07aa955;border-radius:10px}
+#groot[data-th=bonbons] .cd.bk{background:repeating-linear-gradient(-45deg,#ff6fa5 0 6px,#fff 6px 12px);border-color:#d4477f}
+#groot[data-th=bonbons] .cd .ct,#groot[data-th=bonbons] .cd .cb{color:#5b2a86}
+#groot[data-th=bonbons] .cd .rd{color:#e0245e}
+#groot[data-th=bonbons] .rsth button.on{color:#c2407f}
+#groot[data-th=bonbons] .cd.empty{background:#ffffff22;border-color:#fff;color:#fff}
+/* Cosmos */
+#groot[data-th=cosmos]{background:radial-gradient(ellipse at 50% 20%,#3b2d7a,#0b0f2e 80%)}
+#groot[data-th=cosmos] .cd{background:#1b2150;border-color:#6f7dff88}
+#groot[data-th=cosmos] .cd.bk{background:radial-gradient(circle at 30% 30%,#fff 0 1px,transparent 2px) 0 0/9px 9px,radial-gradient(circle at 70% 60%,#ffe680 0 1px,transparent 2px) 0 0/13px 13px,linear-gradient(135deg,#4b2c9e,#121a4a);border-color:#8f7dff}
+#groot[data-th=cosmos] .cd .ct,#groot[data-th=cosmos] .cd .cb{color:#7ff0ff;text-shadow:0 0 4px #7ff0ff88}
+#groot[data-th=cosmos] .cd .rd{color:#ff6fd8;text-shadow:0 0 4px #ff6fd888}
+#groot[data-th=cosmos] .rsth button.on{color:#3b2d7a}
+.rsth button{background:#fff;color:#16643f}
+.wfan{position:relative;aspect-ratio:5/7;z-index:1}
+.wfan .cd{position:absolute;top:0;width:100%}
+.rspop{position:fixed;inset:0;z-index:60;background:#0008;display:flex;align-items:flex-start;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) 10px calc(env(safe-area-inset-bottom) + 12px);overflow:auto;-webkit-overflow-scrolling:touch}
+.rsbox{background:#fffaf0;color:#10243a;border-radius:20px;padding:14px 14px 16px;max-width:440px;width:100%;box-shadow:0 10px 30px #0006;animation:pop2 .25s;text-align:center}
+.rsbox h3{margin:0 0 6px;font:700 22px Fredoka,sans-serif}
+.rsq{margin:10px 0 6px;font-weight:700;text-align:left}
+.rsopts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.rsopts button,.rsmodes button{border:2px solid #10243a22;background:#fff;border-radius:14px;padding:6px;min-height:0;color:#10243a;font:600 14px Nunito,sans-serif}
+.rsopts button.on,.rsmodes button.on{border-color:var(--gold);background:#fff3c4;box-shadow:0 0 0 2px var(--gold)}
+.rsmini{display:flex;justify-content:center;gap:2px;padding:6px 4px;border-radius:10px;margin-bottom:4px;background:radial-gradient(ellipse,#2f9e6a,#16643f)}
+.rsmini .cd{width:30%;border-radius:4px}.rsmini .ct{font-size:9px}.rsmini .cb.fig{font-size:14px}
+#groot[data-th] .rsmini .cd{background:#fff;border-color:#10243a40}#groot[data-th] .rsmini .cd.bk{background:repeating-linear-gradient(45deg,#0f3b5f 0 4px,#2a6f97 4px 8px);border-color:#0f3b5f}#groot[data-th] .rsmini .ct,#groot[data-th] .rsmini .cb{color:#10243a;text-shadow:none}#groot[data-th] .rsmini .rd{color:#d62839;text-shadow:none}
+#groot[data-th] .rsmini[data-th=bonbons]{background:radial-gradient(ellipse,#ff9ec7,#c2407f)}
+#groot[data-th] .rsmini[data-th=bonbons] .cd{background:#fff4fa}#groot[data-th] .rsmini[data-th=bonbons] .cd.bk{background:repeating-linear-gradient(-45deg,#ff6fa5 0 4px,#fff 4px 8px)}
+#groot[data-th] .rsmini[data-th=bonbons] .ct{color:#5b2a86}#groot[data-th] .rsmini[data-th=bonbons] .rd{color:#e0245e}
+#groot[data-th] .rsmini[data-th=cosmos]{background:radial-gradient(ellipse,#3b2d7a,#0b0f2e)}
+#groot[data-th] .rsmini[data-th=cosmos] .cd{background:#1b2150}#groot[data-th] .rsmini[data-th=cosmos] .cd.bk{background:linear-gradient(135deg,#4b2c9e,#121a4a)}
+#groot[data-th] .rsmini[data-th=cosmos] .ct{color:#7ff0ff}#groot[data-th] .rsmini[data-th=cosmos] .rd{color:#ff6fd8}
+.rsmodes{display:grid;gap:6px}
+.rsmodes button{text-align:left;display:flex;flex-direction:column;gap:2px}.rsmodes small{font-weight:400;font-size:13px;line-height:1.3}
+.rsbox #rsgo{margin-top:12px;width:100%;font-size:18px}
 /* Parking */
 .pk{position:relative;width:100%;max-width:420px;aspect-ratio:1;margin:auto;background:#4a5560;border-radius:16px;border:6px solid #2e353c;touch-action:none;background-image:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px);background-size:16.666% 16.666%}
 .exit{position:absolute;right:-12px;top:33.33%;height:16.66%;width:12px;background:var(--gold);border-radius:0 6px 6px 0}
@@ -255,6 +313,7 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 <script>window.PZ={};window.PZG={};</script>
 <script src="games/_shared.js"></script>
 <script src="games/_regles.js"></script>
+<script src="games/_themes.js"></script>
 <script src="games/hexa.js"></script>
 <script src="games/pommes.js"></script>
 <script src="games/mot.js"></script>
@@ -301,7 +360,7 @@ const ART={
 const GAMES=[
  {id:'hexa',name:'Hexa Blocs',fam:'Réflexion',w:0,bg:'#ff5a4e',art:'hexa',play:PZG.hexa},
  {id:'pommes',name:'Pommes & Cidre',fam:'Alignement',w:0,bg:'#2a9d8f',art:'pommes',play:PZG.pommes},
- {id:'mot',name:'Mot Mystère',fam:'Mot du jour',w:0,bg:'#0f3b5f',art:'mot',play:PZG.mot},
+ {id:'mot',name:'Mot Mystère',fam:'Lettres',w:0,bg:'#0f3b5f',art:'mot',play:PZG.mot},
  {id:'reussite',name:'Réussite',fam:'Cartes',w:0,bg:'#2a6f97',art:'cards',play:PZG.reussite},
  {id:'yams',name:'Yams',fam:'Dés',w:0,bg:'#4f7cff',art:'dice',play:PZG.yams},
  {id:'sudoku',name:'Sudoku',fam:'Chiffres',w:0,bg:'#6b4f2a',art:'sudo',play:PZG.sudoku},
@@ -352,18 +411,21 @@ $('#grid').addEventListener('click',e=>{
 const saveKey=g=>'save_'+g.id;
 function openGame(g,fresh){
   const sv=PZ.store.get(saveKey(g),null);
-  if(!fresh&&sv&&PZ.PASS.has()&&g.play&&g.play.resumable)return modal('Reprendre ?','Tu avais laissé une partie en cours. Tu veux la reprendre là où tu l\'avais laissée ?',[{t:'Reprendre',p:1,f:()=>startGame(g,sv)},{t:'Nouvelle partie',f:()=>{PZ.store.set(saveKey(g),null);startGame(g,null)}}]);
+  /* reprise d'une partie quittée volontairement : réservée au Pass (offerte à tous tant que le Pass n'est pas en vente) */
+  const canResume=PZ.PASS.has()||!PZ.PASS.saleOpen(PAID().length);
+  if(!fresh&&sv&&!canResume)PZ.store.set(saveKey(g),null);
+  if(!fresh&&sv&&canResume&&g.play&&g.play.resumable)return modal('Reprendre ?','Tu avais laissé une partie en cours. Tu veux la reprendre là où tu l\'avais laissée ?',[{t:'Reprendre',p:1,f:()=>startGame(g,sv)},{t:'Nouvelle partie',f:()=>{PZ.store.set(saveKey(g),null);startGame(g,null)}}]);
   if(fresh)PZ.store.set(saveKey(g),null);
   startGame(g,null);
 }
 function startGame(g,saved){
-  current={g,onKey:null,saved};
+  current={g,onKey:null,saved};PZ.store.set('last_game',g.id);
   $('#hub').style.display='none';$('#hdr').style.display='none';$('#game').style.display='block';
   $('#gname').textContent=g.name;$('#gscore').textContent='0';
   const lb=SCORE_LABEL[g.id];$('#gsc').style.display=lb===null?'none':'';$('#glabel').textContent=lb||'Points';
   scrollTo(0,0);
   // zone de jeu neuve à chaque partie : les écouteurs des jeux précédents disparaissent avec l'ancienne
-  const old=$('#groot'),root=old.cloneNode(false);old.replaceWith(root);
+  const old=$('#groot'),root=old.cloneNode(false);for(const k of Object.keys(root.dataset))delete root.dataset[k];root.removeAttribute('style');old.replaceWith(root);/* aucun réglage d'un jeu (thème Réussite…) ne passe au jeu suivant */
   // chaque partie reçoit son propre accès : une fois la partie quittée ou relancée, ses minuteries
   // (coup de l'ordinateur, message de fin…) n'agissent plus sur la partie suivante
   const me=current,alive=()=>current===me;
@@ -371,9 +433,12 @@ function startGame(g,saved){
     end:(...a)=>{if(alive()&&!me.ended)ctx.end(...a)},save:o=>{if(alive())ctx.save(o)},get saved(){return me.saved},active:alive};
   g.play(root,gctx);
 }
-function closeGame(){current=null;hubLock=Date.now()+700;$('#groot').innerHTML='';$('#game').style.display='none';$('#hub').style.display='';$('#hdr').style.display='';renderHub()}
+function closeGame(){current=null;PZ.store.set('last_game',null);hubLock=Date.now()+700;$('#groot').innerHTML='';$('#game').style.display='none';$('#hub').style.display='';$('#hdr').style.display='';renderHub()}
 $('#back').onclick=closeGame;
-$('#rules').onclick=()=>{if(!current)return;const r=PZ.RULES[current.g.id];modal('Règles : '+current.g.name,r||'Les règles arrivent bientôt.',[{t:'Compris',p:1}],!!r)};
+$('#rules').onclick=()=>{if(!current)return;const r=PZ.RULES[current.g.id]||'<p>Les règles arrivent bientôt.</p>';modal('Règles : '+current.g.name,r+histHtml(current.g),[{t:'Compris',p:1}],1)};
+function histHtml(g){const H=PZ.store.get('hist_'+g.id,[]);if(!H.length)return '<h4 class="hist">📜 Tes parties</h4><p>Aucune partie terminée pour l\'instant. Ta partie en cours est sauvegardée à chaque coup.</p>';
+  const esc=x=>String(x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  return '<h4 class="hist">📜 Tes dernières parties</h4><ul class="hist">'+H.map(h=>{const d=new Date(h.d);return `<li><b>${d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})} ${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</b> · ${esc(h.t)}${h.s?' · '+'⭐'.repeat(Math.min(5,h.s)):''}<br><small>${esc(h.m)}</small></li>`}).join('')+'</ul>'}
 try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(A)A.addListener('backButton',()=>{if($('#modal').style.display==='grid'){$('#modal').style.display='none'}else if(current){closeGame()}else{A.exitApp()}})}catch(e){}
 document.addEventListener('keydown',e=>{if(current&&current.onKey&&$('#modal').style.display!=='grid')current.onKey(e)});
 
@@ -388,6 +453,7 @@ const ctx={
     if(!current)return;
     stars+=won;store.set('stars',stars);$('#stars').textContent=stars;
     const g=current.g;PZ.store.set(saveKey(g),null);current.saved=null;current.ended=true;
+    const H=PZ.store.get('hist_'+g.id,[]);H.unshift({d:Date.now(),t:title,m:msg,s:won});PZ.store.set('hist_'+g.id,H.slice(0,20));
     const after=f=>async()=>{if(!g.pay)await PZ.ADS.between(g);f()};
     modal(title,msg+(won?` +${won} étoile${won>1?'s':''} !`:''),[{t:again,p:1,f:after(()=>openGame(g,true))},{t:'La place',f:after(closeGame)}]);
   }
@@ -436,7 +502,12 @@ PZ.ri=ri;PZ.wait=wait;PZ.store=store;PZ._testEnd=()=>ctx.end('Test','Fin de test
 
 
 window.claude?.hot?.snapshot?.(()=>({dayOffset}));
-const boot=d=>{dayOffset=(d&&d.dayOffset)|0;PZ.offreBoot();renderHub()};
+const boot=d=>{dayOffset=(d&&d.dayOffset)|0;PZ.offreBoot();renderHub();
+  /* l'appli a été fermée par le système pendant une partie : on revient directement dessus */
+  const lid=PZ.store.get('last_game',null),lg=lid&&GAMES.find(x=>x.id===lid);
+  /* pour tout le monde, Pass ou non : changer d'appli ne fait jamais perdre la partie en cours */
+  const lsv=lg&&PZ.store.get(saveKey(lg),null);
+  if(lsv&&canPlay(lg)&&lg.play&&lg.play.resumable)setTimeout(()=>{if(!current){startGame(lg,lsv);ctx.toast('Partie reprise')}},300)};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>

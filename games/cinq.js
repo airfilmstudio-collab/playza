@@ -33,6 +33,7 @@ PZG.cinq=function(root,ctx){
       return setTimeout(()=>ctx.end(me?'Gagné !':'Perdu…',me?`Cinq pions alignés en ${Math.ceil(moves/2)} coups.`:"L'ordinateur a aligné ses cinq pions.",me?(moves<=29?5:4):0,'Revanche'),500)}
     if(b.every(x=>x)){over=true;draw();return setTimeout(()=>ctx.end('Match nul','Le plateau est plein.',1,'Revanche'),400)}
     turn=3-p;draw();
+    if(turn===1)ctx.save({b,moves,last});
   }
   function draw(){
     root.innerHTML=`<p class="status">${over?'Partie terminée':turn===1?'À toi de jouer':"L'ordinateur réfléchit…"}</p><div class="go5" id="go5">${b.map((v,i)=>`<button data-i="${i}" class="${win.includes(i)?'w':''} ${i===last?'l':''}" aria-label="Case">${v?`<i class="p${v}"></i>`:''}</button>`).join('')}</div><p class="help">Aligne 5 pions de ta couleur (rouge) en ligne, colonne ou diagonale avant l'ordinateur (bleu).</p>`;
@@ -41,5 +42,8 @@ PZG.cinq=function(root,ctx){
     const el=e.target.closest('[data-i]');if(!el||over||turn!==1)return;const i=+el.dataset.i;if(b[i])return;
     play(i,1);if(!over)setTimeout(()=>{if(!over&&ctx.active())play(ai(),2)},350);
   });
+  const SV=ctx.saved;
+  if(SV){b.splice(0,b.length,...SV.b);moves=SV.moves;last=SV.last}
   draw();
 };
+PZG.cinq.resumable=true;

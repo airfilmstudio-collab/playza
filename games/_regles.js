@@ -14,8 +14,12 @@ mot:`<p><b>But :</b> trouver le mot mystère de 5 lettres en 6 essais.</p><ul>
 <li><b>Case bleu foncé</b> : la lettre est à la bonne place.</li>
 <li><b>Contour rouge en pointillés</b> : la lettre est dans le mot, mais ailleurs.</li>
 <li><b>Case grise</b> : la lettre n'est pas dans le mot.</li>
-<li>L'indice t'aide à démarrer.</li></ul>`,
+<li>Le thème t'aide à démarrer.</li>
+<li>À chaque partie, un nouveau mot et un nouveau thème : plus de 300 mots dans une centaine de thèmes, sans repasser par un mot déjà joué avant d'avoir fait le tour.</li></ul>`,
 reussite:`<p><b>But :</b> ranger les 52 cartes sur les 4 piles en haut, de l'As au Roi, une pile par couleur (cœur, carreau, trèfle, pique).</p><ul>
+<li>🎨 Au départ, une fenêtre te propose <b>3 jeux de cartes</b> : <b>Classique</b> 🂡, <b>Bonbons</b> 🍬 ou <b>Cosmos</b> 🚀. Seuls les dessins changent : il y a toujours deux couleurs « rouges » et deux « foncées ».</li>
+<li>🎮 Et <b>3 façons de jouer</b> : <b>Facile</b> 🌱 (n'importe quelle carte sur une colonne vide, pas de pénalité), <b>Classique</b> 🃏 (seul un Roi va sur une colonne vide), <b>Défi</b> 🔥 (la pioche retourne 3 cartes, seule celle du dessus se joue).</li>
+<li>Le bouton ⚙️ en haut rouvre cette fenêtre pendant la partie.</li>
 <li>Sur les colonnes du jeu, on pose une carte sur une carte d'une valeur juste au-dessus et de couleur opposée (rouge sur noir, noir sur rouge). Exemple : un 6 rouge sur un 7 noir.</li>
 <li>Seul un Roi peut aller sur une colonne vide.</li>
 <li>Touche la pioche pour retourner une nouvelle carte.</li>
@@ -37,7 +41,8 @@ sudoku:`<p><b>But :</b> remplir toute la grille de chiffres de 1 à 9.</p><ul>
 motsmeles:`<p><b>But :</b> retrouver tous les mots de la liste cachés dans la grille.</p><ul>
 <li>Les mots sont écrits en ligne droite, dans les 8 directions : de gauche à droite, à l'envers, de haut en bas et en diagonale.</li>
 <li>Fais glisser ton doigt de la première à la dernière lettre d'un mot, ou touche ces deux lettres l'une après l'autre.</li>
-<li>Un mot trouvé est barré dans la liste.</li></ul>`,
+<li>Un mot trouvé est barré dans la liste.</li>
+<li>À chaque partie, un nouveau thème parmi plus de 100, avec des mots tirés au hasard.</li></ul>`,
 dames:`<p><b>But :</b> prendre tous les pions de l'ordinateur, ou le bloquer pour qu'il ne puisse plus jouer.</p><ul>
 <li>Tu joues les blancs, en bas. Les pions avancent d'une case en diagonale, vers l'avant.</li>
 <li>Pour prendre, on saute par-dessus un pion adverse placé juste à côté en diagonale, si la case derrière est libre. On peut prendre aussi en arrière.</li>
@@ -52,7 +57,7 @@ parking:`<p><b>But :</b> faire sortir la voiture rouge par la sortie, à droite.
 <li>Fais glisser les véhicules pour libérer le passage.</li>
 <li>Un véhicule ne bouge que dans son sens : les véhicules couchés vont à gauche et à droite, les véhicules debout vont en haut et en bas.</li>
 <li>On ne peut ni sauter par-dessus un véhicule, ni le tourner.</li>
-<li>Moins tu fais de coups, plus tu gagnes d'étoiles. 30 niveaux, du plus facile au plus dur.</li></ul>`,
+<li>Moins tu fais de coups, plus tu gagnes d'étoiles. 30 niveaux préparés, puis des niveaux nouveaux à l'infini, de plus en plus durs.</li></ul>`,
 code:`<p><b>But :</b> trouver le code secret de 4 couleurs en 10 essais au maximum, en 2 manches.</p><ul>
 <li><b>Manche 1</b> : les 4 couleurs du code sont toutes différentes.</li>
 <li><b>Manche 2</b> (si tu as gagné la première) : une même couleur peut apparaître 2 fois dans la ligne.</li>
@@ -69,7 +74,8 @@ seq:`<p><b>But :</b> retenir la plus longue suite de couleurs.</p><ul>
 paires:`<p><b>But :</b> retrouver les 8 paires de cartes identiques en un minimum de coups.</p><ul>
 <li>Toutes les cartes sont face cachée. Retourne-en deux à la fois.</li>
 <li>Si elles sont pareilles, elles restent visibles.</li>
-<li>Sinon, elles se retournent : essaie de te souvenir de leur place.</li></ul>`,
+<li>Sinon, elles se retournent : essaie de te souvenir de leur place.</li>
+<li>À chaque partie, un nouveau thème d'images (fruits, animaux, musique, espace…), parmi 25.</li></ul>`,
 graine:`<p><b>But :</b> faire pousser ta plante jusqu'à la forêt 🏞️.</p><ul>
 <li><b>Glisse le doigt</b> vers la gauche, la droite, le haut ou le bas (ou flèches du clavier) : <b>toutes</b> les plantes partent ensemble de ce côté, jusqu'au bord.</li>
 <li><b>Deux plantes pareilles</b> qui se rencontrent n'en font plus qu'une, plus grande : 🌰 graine › 🌱 pousse › 🌿 brin › 🌷 fleur › 🍀 buisson › 🪴 arbuste › 🌲 arbre › 🌳 chêne › 🌳🌲 bosquet › 🌲🌳🌲 bois › 🏞️ forêt.</li>

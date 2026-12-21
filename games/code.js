@@ -13,6 +13,7 @@ PZG.code=function(root,ctx){
   let round=S?S.round:1,first=S&&S.first||0;
   let secret=S?S.secret:make(1);
   let rows=S?S.rows:[],cur=[],done=false,lost=false,between=false;
+  if(S)ctx.score(rows.length);
   if(round===1&&rows.length&&rows[rows.length-1].ok===4){between=true;first=first||rows.length}/* reprise juste après la manche 1 gagnée */
   const rule=()=>round===1?'4 couleurs toutes différentes.':'une couleur peut revenir 2 fois.';
   function draw(){

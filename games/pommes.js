@@ -32,7 +32,7 @@ PZG.pommes=function(root,ctx){
       draw(new Set(),gravity());await PZ.wait(220);combo++;f=find();
     }
     if(!hasMove()){init();draw();ctx.toast('Mélange !')}
-    busy=false;
+    busy=false;if(moves>0)ctx.save({g,score,moves});
     if(moves<=0){const won=score>=GOAL;setTimeout(()=>ctx.end(won?'Bravo !':'Presque…',`Score : ${score} sur un objectif de ${GOAL}.`,won?3+Math.floor((score-GOAL)/300):Math.floor(score/300)),300)}
   }
   // Toucher deux fruits voisins, ou faire glisser un fruit vers son voisin
@@ -58,5 +58,8 @@ PZG.pommes=function(root,ctx){
   el.addEventListener('pointerup',up);
   el.addEventListener('pointercancel',()=>{down=null;swiped=false});
   el.addEventListener('click',e=>{e.preventDefault();e.stopPropagation()});
-  init();draw();
+  const SV=ctx.saved;
+  if(SV){g=SV.g;score=SV.score;moves=SV.moves;ctx.score(score)}else init();
+  draw();
 };
+PZG.pommes.resumable=true;

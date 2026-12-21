@@ -61,7 +61,8 @@ PZG.dames=function(root,ctx){
     for(const m of ms){const v=ab(apply(B,m),3,-1e9,1e9,1)+Math.random()*.5;if(v>bv){bv=v;best=m}}
     return best;
   }
-  let B=b,turn=1,sel=-1,over=false,quiet=0,lastMv=null;
+  const SV=ctx.saved;
+  let B=SV?SV.B:b,turn=1,sel=-1,over=false,quiet=SV?SV.quiet:0,lastMv=SV?SV.lastMv:null;
   const count=(bd,side)=>bd.filter(p=>sg(p)===side).length;
   function finish(t,m,s){over=true;draw();setTimeout(()=>ctx.end(t,m,s,'Revanche'),500)}
   function play(m){
@@ -72,6 +73,7 @@ PZG.dames=function(root,ctx){
     if(!moves(B,turn).length)return finish(turn===-1?'Gagné !':'Perdu…',turn===-1?"L'ordinateur ne peut plus jouer.":'Tu ne peux plus jouer.',turn===-1?5:0);
     if(quiet>=60)return finish('Match nul','60 coups sans prise ni promotion.',1);
     draw();
+    if(turn===1)ctx.save({B,quiet,lastMv});
     if(turn===-1)setTimeout(()=>{if(!over&&ctx.active())play(aiMove())},450);
   }
   function draw(){
@@ -91,5 +93,7 @@ PZG.dames=function(root,ctx){
   // pour les tests
   root._api={moves:()=>moves(B,1),play,turn:()=>turn};
   root._rules={moves,apply};
+  if(SV)ctx.score(12-count(B,-1));
   draw();
 };
+PZG.dames.resumable=true;
