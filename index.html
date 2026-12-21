@@ -64,11 +64,19 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 .gc.locked .art{filter:grayscale(1) opacity(.45)}
 .tag{position:absolute;top:10px;right:10px;background:var(--gold);color:#3a2a00;font-size:13px;font-weight:800;border-radius:99px;padding:2px 10px}
 .tag.l{background:#ffffffd9;color:var(--sea)}
+.tag.pass{background:var(--sea);color:#fff}
+.tag.trial{background:var(--red);color:#fff}
+.gc.pay:not(.ok) .art{filter:saturate(.35) brightness(.85)}
+.passbtn{border:0;border-radius:99px;min-height:44px;padding:0 18px;font-weight:800;background:var(--gold);color:#3a2a00}
+.passbtn.own{background:var(--sea);color:#fff}
+#mx .pp{font:700 30px Fredoka,sans-serif;text-align:center;margin:12px 0 2px;color:var(--red)}
+#mx .ps{text-align:center;color:var(--soft);font-size:15px;margin:0}
 .note{color:var(--soft);font-size:13px;margin-top:18px}
 </style>
 <main id="hub">
   <div class="next">
     <div id="nextTxt"></div>
+    <button class="passbtn" id="passBtn" style="display:none"></button>
   </div>
   <div class="grid" id="grid"></div>
 </main>
@@ -254,6 +262,7 @@ main{max-width:1240px;margin:auto;padding:0 18px 40px}
 <script src="games/sudoku.js"></script>
 <script src="games/cinq.js"></script>
 <script src="games/dames.js"></script>
+<script src="pz-offre.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -298,6 +307,10 @@ const GAMES=[
  {id:'paires',name:'Jeu des Paires',fam:'Mémoire',w:0,bg:'#e07a2f',art:'pairs',play:PZG.paires},
  {id:'graine',name:'Graine → Forêt',fam:'Fusion',w:0,bg:'#3f8f3a',art:'grow',play:PZG.graine}
 ];
+GAMES.forEach((g,i)=>g.pay=i>=PZ.CFG.FREE_COUNT);
+const PAID=()=>GAMES.filter(g=>g.pay&&isOpen(g));
+const trialId=()=>PZ.PASS.trialId(PAID(),daysSince());
+const canPlay=g=>!g.pay||PZ.PASS.has()||g.id===trialId();
 const unlockDate=g=>new Date(LAUNCH.getFullYear(),LAUNCH.getMonth(),LAUNCH.getDate()+g.w*7);
 const isOpen=g=>g.w*7<=daysSince();
 
@@ -306,11 +319,14 @@ function renderHub(){
   const d=daysSince();
   $('#grid').innerHTML=GAMES.map(g=>{
     const open=isOpen(g),fresh=open&&g.w>0&&d-g.w*7<7;
-    const tag=!open?`<span class="tag l">Le ${fmt(unlockDate(g))}</span>`:fresh?'<span class="tag">Nouveau sur la place</span>':'';
-    return `<button class="gc ${open?'':'locked'}" data-id="${g.id}"><div class="art" style="background:${g.bg}">${ART[g.art]}</div><div class="tx"><h3>${g.name}</h3><small>${g.fam}</small></div>${tag}</button>`;
+    const own=PZ.PASS.has(),tr=g.pay&&!own&&g.id===trialId();
+    const tag=!open?`<span class="tag l">Le ${fmt(unlockDate(g))}</span>`:tr?'<span class="tag trial">Essai gratuit aujourd\'hui</span>':g.pay&&!own?'<span class="tag pass">🔒 Pass</span>':fresh?'<span class="tag">Nouveau sur la place</span>':'';
+    return `<button class="gc ${open?'':'locked'} ${g.pay?'pay':''} ${canPlay(g)?'ok':''}" data-id="${g.id}"><div class="art" style="background:${g.bg}">${ART[g.art]}</div><div class="tx"><h3>${g.name}</h3><small>${g.fam}</small></div>${tag}</button>`;
   }).join('');
   const nx=GAMES.find(g=>!isOpen(g));
   $('#nextTxt').innerHTML=nx?`Prochain jeu : <b>${nx.name}</b> dans ${nx.w*7-d} jour${nx.w*7-d>1?'s':''}`:`${GAMES.length} jeux sur la place. De nouveaux jeux arrivent régulièrement.`;
+  const pb=$('#passBtn'),np=PAID().length;
+  pb.style.display=np?'':'none';pb.classList.toggle('own',PZ.PASS.has());pb.textContent=PZ.PASS.has()?'Pass Playza actif':'Pass Playza';
   $('#sub').textContent=dayOffset?`Simulation au ${fmt(today())}`:'La place où l\'on se retrouve pour jouer.';
 }
 let hubLock=0;
@@ -319,16 +335,26 @@ $('#grid').addEventListener('click',e=>{
   const b=e.target.closest('.gc');if(!b)return;
   const g=GAMES.find(x=>x.id===b.dataset.id);
   if(!isOpen(g))return modal('Bientôt !',`${g.name} se débloque le ${fmt(unlockDate(g))}. Les joueurs le recevront sans mettre l'appli à jour.`,[{t:'OK',p:1}]);
+  if(!canPlay(g))return passPage(g);
   if(!g.play)return modal(g.name,"Ce jeu est débloqué. Dans l'appli finale, il sera écrit d'ici là et ajouté à distance, sans passer par les stores.",[{t:'Compris',p:1}]);
   openGame(g);
 });
 
-function openGame(g){
-  current={g,onKey:null};
+const saveKey=g=>'save_'+g.id;
+function openGame(g,fresh){
+  const sv=PZ.store.get(saveKey(g),null);
+  if(!fresh&&sv&&PZ.PASS.has()&&g.play&&g.play.resumable)return modal('Reprendre ?','Tu avais laissé une partie en cours. Tu veux la reprendre là où tu l\'avais laissée ?',[{t:'Reprendre',p:1,f:()=>startGame(g,sv)},{t:'Nouvelle partie',f:()=>{PZ.store.set(saveKey(g),null);startGame(g,null)}}]);
+  if(fresh)PZ.store.set(saveKey(g),null);
+  startGame(g,null);
+}
+function startGame(g,saved){
+  current={g,onKey:null,saved};
   $('#hub').style.display='none';$('#hdr').style.display='none';$('#game').style.display='block';
   $('#gname').textContent=g.name;$('#gscore').textContent='0';
   scrollTo(0,0);
-  g.play($('#groot'),ctx);
+  // zone de jeu neuve à chaque partie : les écouteurs des jeux précédents disparaissent avec l'ancienne
+  const old=$('#groot'),root=old.cloneNode(false);old.replaceWith(root);
+  g.play(root,ctx);
 }
 function closeGame(){current=null;hubLock=Date.now()+700;$('#groot').innerHTML='';$('#game').style.display='none';$('#hub').style.display='';$('#hdr').style.display='';renderHub()}
 $('#back').onclick=closeGame;
@@ -341,13 +367,29 @@ const ctx={
   score:n=>$('#gscore').textContent=n,
   toast:m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),900)},
   key:fn=>{if(current)current.onKey=fn},
+  get saved(){return current&&current.saved},
+  save:o=>{if(current&&!current.ended)PZ.store.set(saveKey(current.g),o)},
   end:(title,msg,won,again='Rejouer')=>{
     if(!current)return;
     stars+=won;store.set('stars',stars);$('#stars').textContent=stars;
-    const g=current.g;
-    modal(title,msg+(won?` +${won} étoile${won>1?'s':''} !`:''),[{t:again,p:1,f:()=>openGame(g)},{t:'La place',f:closeGame}]);
+    const g=current.g;PZ.store.set(saveKey(g),null);current.saved=null;current.ended=true;
+    const after=f=>async()=>{if(!g.pay)await PZ.ADS.between(g);f()};
+    modal(title,msg+(won?` +${won} étoile${won>1?'s':''} !`:''),[{t:again,p:1,f:after(()=>openGame(g,true))},{t:'La place',f:after(closeGame)}]);
   }
 };
+function passPage(g){
+  const P=PZ.PASS,n=PAID().length,plat=P.platform(),L=PZ.CFG.LINKS;
+  const intro=g?`<p><b>${g.name}</b> fait partie du Pass Playza.</p>`:'';
+  const list=`<ul><li>Tous les jeux à partir du 15e : ${n} aujourd'hui, et tous ceux qui arrivent, sans payer à nouveau</li><li>Reprendre une partie laissée en cours</li><li>Aucune publicité</li><li>Les 14 premiers jeux restent gratuits pour tout le monde</li></ul>`;
+  if(P.has())return modal('Pass Playza','<p>Ton Pass est actif. Merci de soutenir Playza !</p>'+list,[{t:'Super',p:1}],1);
+  const tryTxt=n?`<p class="ps">Chaque jour, un jeu du Pass est offert à l'essai.</p>`:'';
+  if(!P.saleOpen(n))return modal('Pass Playza',intro+'<p>Le Pass Playza arrive bientôt. Il contiendra :</p>'+list+tryTxt,[{t:'OK',p:1}],1);
+  if(!P.canBuy())return modal('Pass Playza',intro+list+`<p class="pp">${P.price()}</p><p class="ps">Achat unique, à vie</p><p>Le Pass s'achète dans l'appli Playza sur iPhone, iPad, Mac, Android ou Windows. Sur le web, les 14 premiers jeux restent gratuits.</p>`+tryTxt,[{t:'iPhone, iPad, Mac',f:()=>open(L.ios,'_blank')},{t:'Android',f:()=>open(L.android,'_blank')},{t:'Windows',f:()=>open(L.windows,'_blank')},{t:'Plus tard'}],1);
+  const done=ok=>{renderHub();modal('Pass Playza',ok?'<p>Merci ! Le Pass est activé, tous les jeux sont ouverts.</p>':'<p>Aucun achat n\'a été fait. Tu peux réessayer quand tu veux.</p>',[{t:'OK',p:1}],1)};
+  modal('Pass Playza',intro+list+`<p class="pp">${P.price()}</p><p class="ps">Achat unique, à vie</p>`+tryTxt,[{t:'Acheter',p:1,f:async()=>done(await P.buy())},{t:'Restaurer mes achats',f:async()=>{const ok=await P.restore();renderHub();modal('Pass Playza',ok?'<p>Ton Pass est restauré.</p>':'<p>Aucun Pass trouvé sur ce compte.</p>',[{t:'OK',p:1}],1)}},{t:'Plus tard'}],1);
+}
+$('#passBtn').onclick=()=>passPage(null);
+PZ.onPassChange=()=>{if(!current)renderHub()};
 function modal(t,x,btns,html){
   $('#mt').textContent=t;if(html)$('#mx').innerHTML=x;else $('#mx').textContent=x;$('#modal .box').classList.toggle('rl',!!html);$('#modal .box').scrollTop=0;
   $('#mb').innerHTML=btns.map((b,i)=>`<button class="btn ${b.p?'p':''}" data-i="${i}">${b.t}</button>`).join('');
@@ -357,7 +399,7 @@ function modal(t,x,btns,html){
 PZ.dayOffset=()=>dayOffset;PZ.active=()=>!!current;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const ri=n=>Math.floor(Math.random()*n);
-PZ.ri=ri;PZ.wait=wait;PZ.store=store;
+PZ.ri=ri;PZ.wait=wait;PZ.store=store;PZ._testEnd=()=>ctx.end('Test','Fin de test.',0);
 
 
 
@@ -379,7 +421,7 @@ PZ.ri=ri;PZ.wait=wait;PZ.store=store;
 
 
 window.claude?.hot?.snapshot?.(()=>({dayOffset}));
-const boot=d=>{dayOffset=(d&&d.dayOffset)|0;renderHub()};
+const boot=d=>{dayOffset=(d&&d.dayOffset)|0;PZ.offreBoot();renderHub()};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
 </script>

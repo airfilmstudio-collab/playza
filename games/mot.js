@@ -18,6 +18,7 @@ PZG.mot=function(root,ctx){
     if(k==='>')return submit();
     if(/^[A-Z]$/.test(k)&&cur.length<5){cur+=k;show()}
   }
+  let guesses=[];
   function submit(){
     const r=wg.children[row];
     if(cur.length<5){r.classList.remove('shake');void r.offsetWidth;r.classList.add('shake');return ctx.toast('5 lettres')}
@@ -29,10 +30,15 @@ PZG.mot=function(root,ctx){
     drawKb();
     const essai=row+1;
     if(cur===word){done=true;ctx.score(7-essai);return setTimeout(()=>ctx.end('Trouvé !',`Le mot était ${word}, trouvé en ${essai} essai${essai>1?'s':''}.`,7-essai),500)}
-    row++;cur='';
+    row++;guesses.push(cur);cur='';if(row<6)ctx.save({word,guesses});
     if(row===6){done=true;setTimeout(()=>ctx.end('Perdu…',`Le mot était ${word}. Un nouveau mot arrive demain.`,0),500)}
   }
   kb.addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b.dataset.k)});
   ctx.key(e=>{const k=e.key;if(k==='Backspace')press('<');else if(k==='Enter')press('>');else if(k.length===1)press(k.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase())});
   drawKb();
+  // reprise : on rejoue les essais enregistrés (même mot du jour seulement)
+  const S=ctx.saved;
+  if(S&&S.word===word)for(const g of S.guesses){cur=g;show();submit()}
+  guesses=S&&S.word===word?S.guesses.slice():[];
 };
+PZG.mot.resumable=true;

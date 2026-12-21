@@ -10,7 +10,9 @@ PZG.yams=function(root,ctx){
     ['fu','Full (25)',d=>{const c=cnt(d).filter(x=>x).sort().join();return c==='2,3'?25:0}],
     ['ps','Petite suite (30)',d=>run(d,4)?30:0],['gs','Grande suite (40)',d=>run(d,5)?40:0],
     ['ya','Yams (50)',d=>Math.max(...cnt(d))===5?50:0],['ch','Chance',sum]];
-  let dice=[1,2,3,4,5],held=Array(5).fill(false),rolls=0,sheet={},fresh=false;
+  const S=ctx.saved;
+  let dice=S?S.dice:[1,2,3,4,5],held=S?S.held:Array(5).fill(false),rolls=S?S.rolls:0,sheet=S?S.sheet:{},fresh=false;
+  const keep=()=>ctx.save({dice,held,rolls,sheet});
   const upSum=()=>UP.reduce((a,[k])=>a+(sheet[k]||0),0);
   const total=()=>upSum()+(upSum()>=63?35:0)+LOW.reduce((a,[k])=>a+(sheet[k]||0),0);
   function line([k,n,f]){const v=sheet[k];return `<tr><td>${n}</td><td>${v!=null?v:rolls?`<button data-k="${k}">${f(dice)}</button>`:''}</td></tr>`}
@@ -24,9 +26,11 @@ PZG.yams=function(root,ctx){
   root.addEventListener('click',e=>{
     const d=e.target.closest('.die'),r=e.target.closest('#roll'),k=e.target.closest('[data-k]');
     if(d&&rolls>0){held[+d.dataset.i]=!held[+d.dataset.i];draw()}
-    else if(r&&rolls<3){dice=dice.map((v,i)=>held[i]?v:PZ.ri(6)+1);rolls++;fresh=true;draw()}
-    else if(k){const c=[...UP,...LOW].find(x=>x[0]===k.dataset.k);sheet[c[0]]=c[2](dice);if(c[0]==='ya'&&sheet.ya)ctx.toast('YAMS !');held.fill(false);rolls=0;ctx.score(total());draw();
+    else if(r&&rolls<3){dice=dice.map((v,i)=>held[i]?v:PZ.ri(6)+1);rolls++;fresh=true;draw();keep()}
+    else if(k){const c=[...UP,...LOW].find(x=>x[0]===k.dataset.k);sheet[c[0]]=c[2](dice);if(c[0]==='ya'&&sheet.ya)ctx.toast('YAMS !');held.fill(false);rolls=0;ctx.score(total());draw();if(Object.keys(sheet).length<13)keep();
       if(Object.keys(sheet).length===13){const t=total();setTimeout(()=>ctx.end('Feuille complète !',`Total : ${t} points.`,Math.min(5,Math.floor(t/50))),300)}}
   });
+  if(S)ctx.score(total());
   draw();
 };
+PZG.yams.resumable=true;
