@@ -3,12 +3,16 @@
    - le Pass n'est vendu qu'à partir de SALE_MIN jeux payants publiés ;
    - la pub ne s'affiche que si un identifiant AdMob est renseigné (iPhone, iPad, Android). */
 PZ.CFG={
+  TESTER:false,             // true = versions testeurs (tous les jeux ouverts).
   FREE_COUNT:14,            // les 14 premiers jeux restent gratuits pour toujours
   SALE_MIN:10,              // vente du Pass ouverte à partir de 10 jeux payants
-  PASS_ID:'playza_pass',    // même identifiant sur App Store, Google Play et Microsoft Store
+  PASS_ID:'playza_pass',    // même identifiant sur App Store, Google Play, Amazon et Microsoft Store
+  // RevenueCat (projet « Playza ») : clés publiques du SDK, faites pour être dans l'appli
+  RC:{ios:'appl_vVXkwPXfTfffIulcVnZYoLrRIoP',android:'goog_HBOvyaOXhJlfVVXpLPtWkTeNwzu',amazon:'amzn_IfjrYMcfMDxqTQmqylsJuXxGUSz'},
+  RC_ENT:'pass',            // droit RevenueCat débloqué par le Pass
   PRICE_FALLBACK:'2,99 €',  // affiché si le store ne répond pas
   ADS_EVERY:3,              // une pub au plus toutes les 3 parties gratuites
-  ADMOB:{ios:'',android:''},// identifiants des blocs « interstitiel » (vides = pas de pub)
+  ADMOB:{ios:'ca-app-pub-7861964311388841/7121802226',android:'ca-app-pub-7861964311388841/2903355612'},// identifiants des blocs « interstitiel » (vides = pas de pub)
   LINKS:{
     ios:'https://testflight.apple.com/join/xPTtSZZv',
     android:'https://play.google.com/store/apps/details?id=app.playza.multigame',
@@ -29,22 +33,41 @@ const platform=()=>native?cap.getPlatform():isWin()?'windows':'web';
 let price=C.PRICE_FALLBACK;
 const P={
   platform,
-  has:()=>!!st.get('pass',false)||!!st.get('pass_test',false),
+  has:()=>!!C.TESTER||!!st.get('pass',false),
   canBuy:()=>platform()!=='web',
   saleOpen:n=>n>=C.SALE_MIN,
   price:()=>price,
   _set(v){st.set('pass',!!v);PZ.onPassChange&&PZ.onPassChange()}
 };
 async function msService(){try{return await window.getDigitalGoodsService(MS_BILLING)}catch(e){return null}}
+/* iPhone, Android et tablettes Fire : achat via RevenueCat (App Store, Google Play ou Amazon) */
+let rcReady=null;
+function rc(){
+  if(rcReady)return rcReady;
+  rcReady=(async()=>{
+    const R=plugin('Purchases');if(!R)return null;
+    let amazon=false;
+    try{const D=plugin('Device');if(D){const i=await D.getInfo();amazon=/amazon/i.test(i.manufacturer||'')}}catch(e){}
+    const key=cap.getPlatform()==='ios'?C.RC.ios:amazon?C.RC.amazon:C.RC.android;
+    await R.configure({apiKey:key,useAmazon:amazon});
+    return R;
+  })().catch(()=>null);
+  return rcReady;
+}
+const rcOwns=ci=>!!(ci&&ci.entitlements&&ci.entitlements.active&&ci.entitlements.active[C.RC_ENT]);
+async function rcPackage(R){
+  const o=await R.getOfferings();const cur=o&&o.current;
+  if(!cur)return null;
+  return cur.lifetime||(cur.availablePackages||[]).find(p=>p.product&&p.product.identifier.split(':')[0]===C.PASS_ID)||null;
+}
 P.refresh=async function(){
   try{
     const p=platform();
     if(p==='ios'||p==='android'){
-      const NP=plugin('NativePurchases');if(!NP)return;
-      const {products}=await NP.getProducts({productIdentifiers:[C.PASS_ID],productType:'inapp'});
-      if(products&&products[0]&&products[0].priceString)price=products[0].priceString;
-      const {purchases}=await NP.getPurchases({productType:'inapp'});
-      const own=(purchases||[]).some(t=>t.productIdentifier===C.PASS_ID&&(p==='ios'||t.purchaseState==='1'||t.purchaseState===undefined));
+      const R=await rc();if(!R)return;
+      try{const pk=await rcPackage(R);if(pk&&pk.product&&pk.product.priceString)price=pk.product.priceString}catch(e){}
+      const {customerInfo}=await R.getCustomerInfo();
+      const own=rcOwns(customerInfo);
       if(own||!P.has())P._set(own);
     }else if(p==='windows'){
       const s=await msService();if(!s)return;
@@ -58,9 +81,10 @@ P.buy=async function(){
   const p=platform();
   try{
     if(p==='ios'||p==='android'){
-      const NP=plugin('NativePurchases');if(!NP)throw 0;
-      const t=await NP.purchaseProduct({productIdentifier:C.PASS_ID,productType:'inapp',quantity:1});
-      if(t&&t.productIdentifier===C.PASS_ID){P._set(true);return true}
+      const R=await rc();if(!R)throw 0;
+      const pk=await rcPackage(R);if(!pk)throw 0;
+      const {customerInfo}=await R.purchasePackage({aPackage:pk});
+      if(rcOwns(customerInfo)){P._set(true);return true}
     }else if(p==='windows'){
       const req=new PaymentRequest([{supportedMethods:MS_BILLING,data:{sku:C.PASS_ID}}],{total:{label:'Pass Playza',amount:{currency:'EUR',value:'0'}}});
       const r=await req.show();await r.complete('success');await P.refresh();return P.has();
@@ -70,7 +94,12 @@ P.buy=async function(){
 };
 P.restore=async function(){
   const p=platform();
-  try{if(p==='ios'||p==='android'){const NP=plugin('NativePurchases');if(NP)await NP.restorePurchases()}}catch(e){}
+  try{
+    if(p==='ios'||p==='android'){
+      const R=await rc();
+      if(R){const {customerInfo}=await R.restorePurchases();if(rcOwns(customerInfo))P._set(true)}
+    }
+  }catch(e){}
   await P.refresh();return P.has();
 };
 

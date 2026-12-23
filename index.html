@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Playza — Multigame</title>
 <link href="fonts/fonts.css" rel="stylesheet">
+<link rel="stylesheet" href="games/series.css">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0f3b5f">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -328,6 +329,26 @@ h4.hist{margin:16px 0 6px;font:700 17px Fredoka,sans-serif}ul.hist{list-style:no
 <script src="games/sudoku.js"></script>
 <script src="games/cinq.js"></script>
 <script src="games/dames.js"></script>
+<!-- séries 3 et 4 -->
+<script src="games/_outils.js"></script>
+<script src="games/belote.js"></script>
+<script src="games/tarot.js"></script>
+<script src="games/petitbac.js"></script>
+<script src="games/bataille.js"></script>
+<script src="games/pendu.js"></script>
+<script src="games/demineur.js"></script>
+<script src="games/taquin.js"></script>
+<script src="games/tri.js"></script>
+<script src="games/aligne4.js"></script>
+<script src="games/reversi.js"></script>
+<script src="games/image.js"></script>
+<script src="games/caisses.js"></script>
+<script src="games/tuyaux.js"></script>
+<script src="games/huit.js"></script>
+<script src="games/compte.js"></script>
+<script src="games/chenille.js"></script>
+<script src="games/_series.js"></script>
+<script src="games/_regles34.js"></script>
 <script src="pz-offre.js"></script>
 <script>
 {
@@ -373,12 +394,14 @@ const GAMES=[
  {id:'paires',name:'Jeu des Paires',fam:'Mémoire',w:0,bg:'#e07a2f',art:'pairs',play:PZG.paires},
  {id:'graine',name:'Graine → Forêt',fam:'Fusion',w:0,bg:'#3f8f3a',art:'grow',play:PZG.graine}
 ];
+for(const g of PZ.SERIES){ART[g.art]=g.svg;GAMES.push(g)}
 GAMES.forEach((g,i)=>g.pay=i>=PZ.CFG.FREE_COUNT);
 const PAID=()=>GAMES.filter(g=>g.pay&&isOpen(g));
 const trialId=()=>PZ.PASS.trialId(PAID(),daysSince());
 const canPlay=g=>!g.pay||PZ.PASS.has()||g.id===trialId();
 // ce que compte le nombre en haut à droite, jeu par jeu (null = rien à afficher)
 const SCORE_LABEL={hexa:'Points',pommes:'Points',mot:'Points',reussite:'Points',yams:'Points',sudoku:'Cases justes',motsmeles:'Mots trouvés',dames:'Pions pris',cinq:null,parking:'Coups',code:'Essais',seq:'Série',paires:'Coups',graine:'Points'};
+for(const g of PZ.SERIES)SCORE_LABEL[g.id]=g.score;
 const unlockDate=g=>new Date(LAUNCH.getFullYear(),LAUNCH.getMonth(),LAUNCH.getDate()+g.w*7);
 const isOpen=g=>g.w*7<=daysSince();
 
@@ -394,7 +417,7 @@ function renderHub(){
   const nx=GAMES.find(g=>!isOpen(g));
   $('#nextTxt').innerHTML=nx?`Prochain jeu : <b>${nx.name}</b> dans ${nx.w*7-d} jour${nx.w*7-d>1?'s':''}`:`${GAMES.length} jeux sur la place. De nouveaux jeux arrivent régulièrement.`;
   const pb=$('#passBtn'),np=PAID().length;
-  pb.style.display=np?'':'none';pb.classList.toggle('own',PZ.PASS.has());pb.textContent=PZ.PASS.has()?'Pass Playza actif':'Pass Playza';
+  pb.style.display=np?'':'none';pb.classList.toggle('own',PZ.PASS.has());pb.textContent=PZ.CFG.TESTER?'Accès testeur':PZ.PASS.has()?'Pass Playza actif':'Pass Playza';
   $('#sub').textContent=dayOffset?`Simulation au ${fmt(today())}`:'La place où l\'on se retrouve pour jouer.';
 }
 let hubLock=0;
