@@ -14,7 +14,7 @@ PZ.CFG={
   ADS_EVERY:3,              // une pub au plus toutes les 3 parties gratuites
   ADMOB:{ios:'ca-app-pub-7861964311388841/7121802226',android:'ca-app-pub-7861964311388841/2903355612'},// identifiants des blocs « interstitiel » (vides = pas de pub)
   LINKS:{
-    ios:'https://testflight.apple.com/join/xPTtSZZv',
+    ios:'https://apps.apple.com/app/id6848643471',
     android:'https://play.google.com/store/apps/details?id=app.playza.multigame',
     windows:'https://apps.microsoft.com/detail/9MTW7Q5XLG8G'
   }
